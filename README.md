@@ -1,6 +1,8 @@
-# Mob Rush
+# Crowd Runner
 
 A touch-first 3D crowd runner made with Three.js and Vite.
+
+<img src="assets/screenshot.png" alt="Crowd Runner on mobile, with blue runners approaching +10 and ×3 gates and a red enemy crowd ahead" width="430" />
 
 Run `npm ci` and `npm run dev -- --host` to play on a phone on the same trusted network. Open the network URL Vite prints. Use `npm run build` to produce the static site in `dist/`.
 
@@ -9,3 +11,9 @@ Drag left or right to pick a gate. Each red runner takes out one blue runner. Ke
 Desktop controls are drag, arrow keys or A/D, and Escape to pause.
 
 Run `npm test` to check course balance. With the development server on port 5173 and Chrome installed, run `npm run test:browser` for a mobile-sized playthrough.
+
+## License
+
+Project code is available under the [MIT License](LICENSE).
+Third-party libraries and fonts retain their own licenses; see
+[third-party notices](public/THIRD_PARTY_NOTICES.txt), also included in production builds.
