@@ -23,17 +23,31 @@ const palette = colors.flatMap((hex) => {
 });
 const names = ["Indigo", "Blue", "Green", "Yellow", "Orange", "Pink"];
 const slots = [];
-for (let i = 0; i < 31; i++) {
-  if ([8, 16, 17].includes(i)) {
-    const wall = document.createElement("div");
-    wall.className = i === 8 ? "wall" : "wall short";
-    $("#slots").append(wall);
+const layout = [
+  ".......",
+  ".#####.",
+  ".......",
+  "###.###",
+  ".......",
+  ".......",
+];
+const cells = [];
+for (const [y, row] of layout.entries()) {
+  for (let x = 0; x < row.length; x++) {
+    if (row[x] === "#") {
+      if (row[x - 1] === "#") continue;
+      const wall = document.createElement("div");
+      wall.className = row.includes("#####") ? "wall" : "wall short";
+      $("#slots").append(wall);
+      continue;
+    }
+    cells.push({ x, y });
+    const el = document.createElement("div");
+    el.className = "slot";
+    el.dataset.slot = slots.length;
+    $("#slots").append(el);
+    slots.push(el);
   }
-  const el = document.createElement("div");
-  el.className = "slot";
-  el.dataset.slot = i;
-  $("#slots").append(el);
-  slots.push(el);
 }
 let level = 1,
   muted = false,
@@ -169,8 +183,17 @@ $("#cancel").onclick = () => $("dialog").close();
 $("dialog").oncancel = (e) => {
   if (done === 24) e.preventDefault();
 };
+const mode = $("#mode");
+mode.value = "normal";
+mode.onchange = () => {
+  if (drag) release();
+  $("footer label").textContent =
+    mode.value === "easy"
+      ? "Tap to place or drag freely"
+      : "Drag through empty spaces";
+};
 function move(i, j) {
-  if (j < 0 || i === j) return;
+  if (j < 0 || i === j || (mode.value === "normal" && cups[j])) return;
   const a = cups[i],
     b = cups[j];
   cups[i] = b;
@@ -181,6 +204,7 @@ function move(i, j) {
   active = true;
 }
 function tap(i) {
+  if (mode.value !== "easy") return;
   if (i < 7) {
     move(
       i,
@@ -210,14 +234,50 @@ board.onpointerdown = (e) => {
   const el = e.target.closest(".cup");
   if (!el || drag || e.button !== 0) return;
   board.setPointerCapture(e.pointerId);
+  const i = +el.parentNode.dataset.slot;
   drag = {
+    cell: cells[i],
+    pitch:
+      slots[1].getBoundingClientRect().left -
+      slots[0].getBoundingClientRect().left,
+    lastX: 0,
+    lastY: 0,
     id: e.pointerId,
     el,
-    i: +el.parentNode.dataset.slot,
+    i,
     x: e.clientX,
     y: e.clientY,
   };
 };
+// Sample fast swipes between events so every crossed cell is checked.
+function slide(dx, dy) {
+  const { i, pitch, lastX, lastY } = drag;
+  const start = cells[i];
+  const steps = Math.ceil(
+    Math.max(Math.abs(dx - lastX), Math.abs(dy - lastY)) / (pitch / 4),
+  );
+  for (let n = 1; n <= steps; n++) {
+    const x = start.x + (lastX + ((dx - lastX) * n) / steps) / pitch;
+    const y = start.y + (lastY + ((dy - lastY) * n) / steps) / pitch;
+    const ax = x - drag.cell.x,
+      ay = y - drag.cell.y;
+    const horizontal = Math.abs(ax) >= Math.abs(ay);
+    if (
+      Math.max(Math.abs(ax), Math.abs(ay)) < 0.55 ||
+      Math.min(Math.abs(ax), Math.abs(ay)) > 0.8
+    )
+      continue;
+    const nextX = drag.cell.x + (horizontal ? Math.sign(ax) : 0);
+    const nextY = drag.cell.y + (horizontal ? 0 : Math.sign(ay));
+    const j = cells.findIndex((c) => c.x === nextX && c.y === nextY);
+    if (j < 0 || (j !== i && cups[j])) continue;
+    drag.cell = cells[j];
+    drag.target = slots[j];
+  }
+  drag.lastX = dx;
+  drag.lastY = dy;
+  drag.el.style.transform = `translate(${(drag.cell.x - start.x) * pitch}px,${(drag.cell.y - start.y) * pitch}px)`;
+}
 board.onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
   const dx = e.clientX - drag.x,
@@ -225,6 +285,7 @@ board.onpointermove = (e) => {
   if (!drag.moved && Math.hypot(dx, dy) < 6) return;
   drag.moved = true;
   drag.el.classList.add("drag");
+  if (mode.value === "normal") return slide(dx, dy);
   drag.el.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.1)";
   drag.target?.classList.remove("target");
   drag.target = document

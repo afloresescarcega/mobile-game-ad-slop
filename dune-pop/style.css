@@ -181,7 +181,18 @@ canvas {
   outline: 0.7cqw solid white;
   z-index: 1;
 }
+#mode {
+  font: inherit;
+  color: #ffdc52;
+  background: #393755;
+  padding: 1.7cqw;
+  border: none;
+  border-radius: 2cqw;
+}
 footer {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
   text-align: center;
   color: #ddd6ff;
   margin-top: 3.5cqw;

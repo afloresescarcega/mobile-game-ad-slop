@@ -16,6 +16,37 @@ try {
       .locator("footer")
       .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
   );
+  const slot = (i) => p.locator(".slot").nth(i);
+  const bucket = (i) => slot(i).locator(".cup");
+  const mode = p.locator("#mode");
+  assert.equal(await mode.inputValue(), "normal");
+  await bucket(8).tap();
+  await bucket(8).press("Enter");
+  assert.equal(await bucket(8).count(), 1);
+  // A bucket and a wall both block direct swipes to the collection row.
+  await bucket(9).dragTo(slot(0));
+  await bucket(12).dragTo(slot(3));
+  assert.equal(await bucket(9).count(), 1);
+  assert.equal(await bucket(12).count(), 1);
+  // Follow the left corridor and turn right in one gesture.
+  const point = async (i) => {
+    const { x, y, width, height } = await slot(i).boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  await p.mouse.move(...(await point(7)));
+  await p.mouse.down();
+  await p.mouse.move(...(await point(0)));
+  await p.mouse.move(...(await point(4)));
+  await p.mouse.up();
+  assert.match(await bucket(4).getAttribute("aria-label"), /^Yellow/);
+  await bucket(8).dragTo(slot(6));
+  await bucket(6).dragTo(slot(0));
+  assert.match(await bucket(5).getAttribute("aria-label"), /^Indigo/);
+  assert.match(await bucket(4).getAttribute("aria-label"), /^Yellow/);
+  await mode.selectOption("easy");
+  assert.equal(await bucket(4).count(), 1);
+  await p.locator("#reset").tap();
+  await p.locator("#go").tap();
   await p.locator(".cup").nth(1).tap();
   await p
     .getByText("1 / 24 FILLED", { exact: true })
