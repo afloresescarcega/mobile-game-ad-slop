@@ -1,3 +1,9 @@
+# Dune Pop
+
+[Play Dune Pop](https://afloresescarcega.github.io/mobile-game-ad-slop/dune-pop/) on your phone. Drag buckets under matching sand, or tap a reserve bucket to place it automatically. Tap a bucket in the top row to return it to the reserve. Fill all 24 to clear the level.
+
+Run `npm ci` and `npm run dev`, then open `/dune-pop/`. Run `node dune-pop/check.mjs` with Chrome installed and the server on port 5173 to check mobile controls. The production build includes both games.
+
 # Crowd Runner
 
 A touch-first 3D crowd runner made with Three.js and Vite.
