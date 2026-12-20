@@ -8,9 +8,9 @@
     />
     <meta name="theme-color" content="#111025" />
     <title>Dune Pop</title>
-    <script type="module" crossorigin src="../assets/index-CIZYDJEY.js"></script>
+    <script type="module" crossorigin src="../assets/index-DYDdnivZ.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="../assets/index-CD8o0pVe.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-CxeJkrQE.css">
   </head>
   <body>
     <main>
@@ -24,7 +24,13 @@
         <canvas width="168" height="156" aria-label="Falling sand"></canvas>
         <div id="slots"></div>
       </section>
-      <footer>Tap a bucket or drag it under matching sand</footer>
+      <footer>
+        <select id="mode" aria-label="Difficulty">
+          <option value="normal">Normal</option>
+          <option value="easy">Easy</option>
+        </select>
+        <label for="mode">Drag through empty spaces</label>
+      </footer>
       <dialog>
         <h2></h2>
         <button id="go"></button><button id="cancel">Keep playing</button>
