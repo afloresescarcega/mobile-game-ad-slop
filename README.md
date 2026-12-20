@@ -23,3 +23,7 @@ Run `npm test` to check course balance. With the development server on port 5173
 Project code is available under the [MIT License](LICENSE).
 Third-party libraries and fonts retain their own licenses; see
 [third-party notices](public/THIRD_PARTY_NOTICES.txt), also included in production builds.
+
+## Publishing
+
+Pushing to `main` runs the tests and builds both games. GitHub Actions publishes `dist/` to GitHub Pages after the build succeeds. The `github-pages` environment allows deployments only from `main`.
