@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Fishery • Frost Bay</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        touch-action: none;
+        user-select: none;
+      }
+      body {
+        margin: 0;
+        background: #219ac0;
+        color: white;
+        font-family: "Lilita One", sans-serif;
+        overflow: hidden;
+      }
+      canvas,
+      #labels {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      main {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        max-width: 56vh;
+        pointer-events: none;
+        font-size: clamp(13px, min(4vw, 2.2vh), 22px);
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 4%;
+        right: 4%;
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+      }
+      header {
+        top: max(2.8%, env(safe-area-inset-top));
+      }
+      footer {
+        bottom: max(3%, env(safe-area-inset-bottom));
+        justify-content: center;
+      }
+      button,
+      select,
+      #wallet,
+      #stock,
+      #hint,
+      .tag {
+        background: #183955;
+        border: 2px solid #fff;
+        color: white;
+        border-radius: 1em;
+        padding: 0.36em 0.72em;
+        box-shadow: 0 3px 0 #10325055;
+        font: inherit;
+      }
+      button,
+      select {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      #wallet {
+        font-size: 1.35em;
+        color: #a1ff77;
+        min-width: 4em;
+      }
+      #stock {
+        margin-right: auto;
+      }
+      #hint {
+        background: #123353e6;
+        white-space: nowrap;
+      }
+      .tag {
+        position: absolute;
+        white-space: nowrap;
+        font-size: clamp(11px, min(3.45vw, 1.95vh), 20px);
+        padding: 0.13em 0.46em;
+        transform: translate(-50%, -50%);
+        border-width: 1.5px;
+      }
+      .tag.on {
+        background: #038761;
+      }
+      .tag.pad {
+        background: #187852;
+        color: white;
+        text-align: center;
+        line-height: 1.05;
+        padding: 0.32em 0.45em;
+        border-radius: 0.6em;
+      }
+      .tag.target {
+        color: #422812;
+        background: #ffdc4b;
+      }
+      .target:after {
+        content: "";
+        position: absolute;
+        left: calc(50% - 6px);
+        top: 100%;
+        border: 6px solid transparent;
+        border-top-color: #ffdc4b;
+      }
+      #stick {
+        display: none;
+        position: absolute;
+        width: 86px;
+        height: 86px;
+        border: 2px solid #fffa;
+        border-radius: 50%;
+        background: #16335044;
+        pointer-events: none;
+      }
+      #stick i {
+        position: absolute;
+        left: 26px;
+        top: 26px;
+        width: 30px;
+        height: 30px;
+        background: white;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="labels"></div>
+    <main>
+      <header>
+        <div id="wallet"></div>
+        <div id="stock"></div>
+        <button id="sound">Sound on</button>
+      </header>
+      <footer>
+        <select id="mode" aria-label="Scene">
+          <option value="kitchen">Kitchen</option>
+          <option value="combined">Combined</option>
+          <option value="direct">Fishery</option>
+        </select>
+        <div id="hint"></div>
+      </footer>
+    </main>
+    <div id="stick"><i></i></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

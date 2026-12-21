@@ -1,8 +1,18 @@
+# Fishery
+
+Run `npm ci` and `npm run dev`, then open [Fishery](http://localhost:5173/fishery/). Drag anywhere on the floor or use WASD. The scene selector starts a fresh run.
+
+- **Kitchen** starts with refillable raw fish. Carry five portions to the grill, take meals to the counter, then walk over the green bills. Stand on a green pad to pay. Build both belts and step aside to watch sales continue. A second counter and its belt are available next.
+- **Combined** starts at the harpoon. Walk down to catch, then push the broad end of the fish to the right. Carry the sliced portions from raw storage upstairs to the grill. If the small wheel stalls and you cannot afford to upgrade, visit empty storage for a hand-carried reserve.
+- **Fishery** sends slices directly to dock customers. Collect $15 for the wider wheel, then $20 for the feeder. Return to the harpoon for each catch.
+
+Run `npm test` for simulation checks. With Chrome installed and the dev server on port 5173, run `node fishery/check.mjs` for the accelerated mobile playthrough.
+
 # Dune Pop
 
 [Play Dune Pop](https://afloresescarcega.github.io/mobile-game-ad-slop/dune-pop/) on your phone. Normal starts by default. Drag buckets through empty spaces to reach matching sand. Walls and other buckets block movement. Select Easy for free dragging, swaps, and tap-to-place. Fill all 24 to clear the level.
 
-Run `npm ci` and `npm run dev`, then open `/dune-pop/`. Run `node dune-pop/check.mjs` with Chrome installed and the server on port 5173 to check mobile controls. The production build includes both games.
+Run `npm ci` and `npm run dev`, then open `/dune-pop/`. Run `node dune-pop/check.mjs` with Chrome installed and the server on port 5173 to check mobile controls. The production build includes all three games.
 
 # Crowd Runner
 
@@ -26,4 +36,4 @@ Third-party libraries and fonts retain their own licenses; see
 
 ## Publishing
 
-Pushing to `main` runs the tests and builds both games. GitHub Actions publishes `dist/` to GitHub Pages after the build succeeds. The `github-pages` environment allows deployments only from `main`.
+Pushing to `main` runs the tests and builds all three games. GitHub Actions publishes `dist/` to GitHub Pages after the build succeeds. The `github-pages` environment allows deployments only from `main`.
