@@ -8,11 +8,26 @@ Run `npm ci` and `npm run dev`, then open [Fishery](http://localhost:5173/fisher
 
 Run `npm test` for simulation checks. With Chrome installed and the dev server on port 5173, run `node fishery/check.mjs` for the accelerated mobile playthrough.
 
+# Ducknami
+
+[Play Ducknami](https://afloresescarcega.github.io/mobile-game-ad-slop/ducknami/) on your phone. A bathtub war: your rubber ducks against an army of dust bunnies.
+
+- Drag to slide the cannon. The left chute hatches more ducks, but you cannot fire while you are there.
+- Ducks that pass through a gate multiply. Get enough through and you have a ducknami.
+- Shoot the gift crate on the right to release golden eggs.
+- Popping bunnies charges the Mega Duck. Tap **HONK!** to send it up the lane.
+- Bonk the boss before it, or its bunnies, reach your line. Later bosses throw things, so keep moving.
+- Win and pick a hat. Each hat is a permanent power that your ducks wear.
+
+Five worlds and bosses repeat, getting tougher. The music and sounds are synthesised in the browser. Desktop controls are drag, arrow keys or A/D, Space to honk, and Escape to pause.
+
+Run `npm ci` and `npm run dev`, then open `/ducknami/`. Add `?level=3` to jump to a level, or `?auto` to watch it play itself without touching your save. `npm test` covers the rules and proves the levels are winnable. With Chrome installed and the server on port 5173, `node ducknami/check.mjs` plays a phone-sized run with real touch input.
+
 # Dune Pop
 
 [Play Dune Pop](https://afloresescarcega.github.io/mobile-game-ad-slop/dune-pop/) on your phone. Normal starts by default. Drag buckets through empty spaces to reach matching sand. Walls and other buckets block movement. Select Easy for free dragging, swaps, and tap-to-place. Fill all 24 to clear the level.
 
-Run `npm ci` and `npm run dev`, then open `/dune-pop/`. Run `node dune-pop/check.mjs` with Chrome installed and the server on port 5173 to check mobile controls. The production build includes all three games.
+Run `npm ci` and `npm run dev`, then open `/dune-pop/`. Run `node dune-pop/check.mjs` with Chrome installed and the server on port 5173 to check mobile controls. The production build includes every game.
 
 # Crowd Runner
 
@@ -36,4 +51,4 @@ Third-party libraries and fonts retain their own licenses; see
 
 ## Publishing
 
-Pushing to `main` runs the tests and builds all three games. GitHub Actions publishes `dist/` to GitHub Pages after the build succeeds. The `github-pages` environment allows deployments only from `main`.
+Pushing to `main` runs the tests and builds all four games. GitHub Actions publishes `dist/` to GitHub Pages after the build succeeds. The `github-pages` environment allows deployments only from `main`.
