@@ -61,13 +61,32 @@ try {
   await p.reload()
   await p.keyboard.press('ArrowLeft')
   await step(180)
-  assert.match(await p.locator('#panel').innerText(), /Overrun/)
+  const lost = await p.locator('#panel').innerText()
+  assert.match(lost, /Overrun/)
+  assert.match(lost, /\d+ more runners? would have cleared wave \d/)
+  assert.match(lost, /Wave \d of 3 • New best!/)
   await p
     .locator('section button')
     .first()
     .evaluate((b) => b.click())
   await step(1)
   assert.equal(await p.locator('#hint').isVisible(), true)
+  // A streak shows before a run and is named when it is lost.
+  await p.evaluate(() =>
+    localStorage.setItem('mobRush1', '{"level":1,"streak":2,"bestWave":3}'),
+  )
+  await p.reload()
+  await step(1)
+  assert.match(
+    await p.locator('#streak').innerText(),
+    /2 wins in a row • next win \+20/,
+  )
+  await p.keyboard.press('ArrowLeft')
+  await step(180)
+  assert.match(
+    await p.locator('#panel').innerText(),
+    /Best: wave 3\s+Streak lost: 2 wins in a row/,
+  )
   assert.deepEqual(errors, [])
   console.log('win, pause, save, loss and retry passed')
 } finally {

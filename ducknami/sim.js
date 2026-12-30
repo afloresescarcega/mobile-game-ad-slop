@@ -15,6 +15,7 @@ export const MAX_SHOTS = 800;
 const EGG_SPEED = 3.2;
 const EGG_GAP = 1.2;
 const MEGA_KILLS = 320;
+const RUSH_TIME = 4;
 
 export const colX = (c) => LANE.min + (c + 0.5) * COL_W;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -74,6 +75,8 @@ export function createGame(spec, owned = [], seed = 1) {
     hazards: [],
     mega: null,
     charge: 0,
+    rush: 0,
+    hatched: 0,
     ammo: 0,
     cooldown: 0,
     kills: 0,
@@ -102,6 +105,7 @@ export function steer(g, x) {
 export function honk(g) {
   if (g.status !== "playing" || g.mega || g.charge < 1) return false;
   g.charge = 0;
+  if (g.perk.pairs.has("rush")) g.rush = RUSH_TIME;
   g.mega = { x: clamp(g.x, -1.2, 1.2), z: 0.4, hit: false };
   g.events.push({ type: "honk" });
   return true;
@@ -175,7 +179,7 @@ function fire(g, dt) {
     g.ammo = 0;
     return;
   }
-  const rate = g.squad * 1.9 * g.perk.rate;
+  const rate = g.squad * 1.9 * g.perk.rate * (g.rush > 0 ? 2 : 1);
   g.ammo += rate * dt;
   g.cooldown -= dt;
   if (g.cooldown > 0 || g.ammo < 1) return;
@@ -217,7 +221,8 @@ function moveShots(g, dt) {
         ? boss.z + boss.r * 0.6
         : -Infinity;
     if (shot.z <= bossAt && bossAt >= foeAt && shot.z > boss.z - boss.r) {
-      hurtBoss(g, shot.w);
+      const royal = shot.passed && g.perk.pairs.has("royal");
+      hurtBoss(g, shot.w * (royal ? 2 : 1));
       shot.w = 0;
       continue;
     }
@@ -308,7 +313,10 @@ function moveEggs(g, dt) {
   };
   if (where === "eggs")
     for (const egg of g.eggs)
-      if (egg.z > -0.5 && egg.z < 1.6) collect(egg, 1, -CHUTE_X);
+      if (egg.z > -0.5 && egg.z < 1.6) {
+        const golden = ++g.hatched % 5 === 0 && g.perk.pairs.has("omelette");
+        collect(egg, golden ? 5 + g.perk.gold : 1, -CHUTE_X);
+      }
   g.eggs = g.eggs.filter((e) => !e.gone && e.z < 1.6);
   let last = g.eggs.length ? Math.min(...g.eggs.map((e) => e.z)) : 0;
   while (last > -34 + EGG_GAP) {
@@ -393,6 +401,7 @@ export function step(g, dt) {
   if (g.status === "won") return celebrate(g, dt);
   if (g.status !== "playing") return;
   g.time += dt;
+  g.rush = Math.max(0, g.rush - dt);
   g.x += (g.target - g.x) * (1 - Math.exp(-18 * dt));
   for (const gate of g.gates)
     gate.x = gate.home + Math.sin(g.time * gate.speed) * gate.sway;

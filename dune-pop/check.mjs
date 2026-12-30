@@ -51,6 +51,8 @@ try {
   await p
     .getByText("1 / 24 FILLED", { exact: true })
     .waitFor({ timeout: 5000 });
+  assert.match(await p.locator("#score").innerText(), /^[1-9]\d* pts$/);
+  assert.ok((await p.evaluate(() => Number(localStorage.duneChain))) >= 1);
   await p.setViewportSize({ width: 390, height: 844 });
   await p.locator(".cup").first().dragTo(p.locator(".slot").nth(6));
   await p

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { level, offer, perks, CHUTE_X } from "./levels.js";
+import { level, offer, perks, hats, pairs, paired, CHUTE_X } from "./levels.js";
 import { createGame, step, steer, honk, frontline, BREACH } from "./sim.js";
 import { autopilot } from "./bot.js";
 
@@ -146,4 +146,56 @@ test("hats are offered three at a time and their perks stack", () => {
     assert.equal(new Set(offer(n).map((h) => h.id)).size, 3);
   assert.equal(perks(["chef", "chef"]).squad, 6);
   assert.equal(createGame(level(1), ["crown"]).gates[0].mult, 6);
+});
+
+test("every hat has one partner, and a pair needs both halves", () => {
+  assert.deepEqual(
+    pairs.flatMap((p) => p.hats).sort(),
+    hats.map((h) => h.id).sort(),
+  );
+  assert.equal(paired(["propeller", "propeller", "chef"]).length, 0);
+  assert.equal(paired(["party", "propeller"])[0].id, "rush");
+});
+
+test("Quack Attack doubles the fire rate for a few seconds after a honk", () => {
+  const fired = (owned) => {
+    const game = empty(1, owned);
+    game.boss.z = -40;
+    game.squad = 10;
+    game.charge = 1;
+    honk(game);
+    run(game, 3);
+    const rush = game.events.filter((e) => e.type === "fire").length;
+    run(game, 2);
+    assert.equal(game.rush, 0);
+    return rush;
+  };
+  const ratio = fired(["propeller", "party"]) / fired(["propeller"]);
+  assert.ok(ratio > 1.9 && ratio < 2.1, "ratio " + ratio);
+});
+
+test("Golden Omelette turns every fifth egg golden", () => {
+  const eggs = (owned) => {
+    const game = empty(1, owned);
+    steer(game, -CHUTE_X);
+    run(game, 4);
+    return game.events.filter((e) => e.type === "collect").map((e) => e.value);
+  };
+  assert.deepEqual(eggs(["chef", "top"]).slice(0, 6), [1, 1, 1, 1, 8, 1]);
+  assert.ok(eggs(["chef"]).every((value) => value === 1));
+});
+
+test("Royal Bonk doubles boss damage only for ducks that used a gate", () => {
+  const damage = (owned, passed) => {
+    const game = empty(1, owned);
+    game.squad = 0.0001;
+    const { x, z } = game.boss;
+    game.shots.push({ x, z: z + 0.9, drift: 0, w: 10, passed, seed: 0.5 });
+    step(game, 1 / 60);
+    return game.boss.max - game.boss.hp;
+  };
+  const both = ["viking", "crown"];
+  assert.ok(damage(both, 0) > 0);
+  assert.equal(damage(both, 1), 2 * damage(both, 0));
+  assert.equal(damage(["viking"], 1), damage(["viking"], 0));
 });

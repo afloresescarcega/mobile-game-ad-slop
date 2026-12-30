@@ -81,6 +81,8 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.ducknami);
   await page.getByRole("button", { name: /PLAY LEVEL 2/ }).waitFor();
+  assert.equal(await page.locator(".closet > :not(.missing)").count(), 1);
+  assert.equal(await page.locator(".secrets li").count(), 3);
   const save = await page.evaluate(() => JSON.parse(localStorage.ducknami1));
   assert.equal(save.hats.length, 1);
 
@@ -91,6 +93,39 @@ try {
     await advance(1000);
   assert.equal((await state()).mode, "lost");
   await page.getByRole("button", { name: "Try again" }).tap();
+  assert.equal((await state()).mode, "ready");
+
+  // Completing a pair reveals it before the next level. Level 1 offers these.
+  const offered = await page.evaluate(async () => {
+    const { offer, pairs } = await import("/ducknami/levels.js");
+    const index = 0;
+    const pick = offer(1)[index].id;
+    const pair = pairs.find((p) => p.hats.includes(pick));
+    localStorage.ducknami1 = JSON.stringify({
+      level: 1,
+      hats: Array(12).fill(pair.hats.find((id) => id !== pick)),
+    });
+    return pair.name;
+  });
+  await page.goto(url + "?level=1");
+  await page.waitForFunction(() => window.ducknami);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.down("ArrowLeft");
+  await advance(5000);
+  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.down("ArrowRight");
+  while ((await state()).x < -0.3) await advance(50);
+  await page.keyboard.up("ArrowRight");
+  for (let i = 0; i < 90 && (await state()).mode === "play"; i++) {
+    await page.keyboard.press(" ");
+    await advance(1000);
+  }
+  assert.equal((await state()).mode, "won");
+  await page.locator(".hats button").first().tap();
+  assert.equal((await state()).mode, "pair");
+  await page.getByText(offered).waitFor();
+  await page.getByRole("button", { name: "Quack on!" }).tap();
   assert.equal((await state()).mode, "ready");
 
   assert.deepEqual(errors, []);

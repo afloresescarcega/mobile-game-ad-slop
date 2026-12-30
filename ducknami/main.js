@@ -1,7 +1,15 @@
 import "@fontsource/luckiest-guy/latin-400.css";
 import "@fontsource/lilita-one/latin-400.css";
 import "./style.css";
-import { level, offer, hats, themes, CHUTE_X } from "./levels.js";
+import {
+  level,
+  offer,
+  hats,
+  pairs,
+  paired,
+  themes,
+  CHUTE_X,
+} from "./levels.js";
 import { createGame, step, steer, honk, stars, frontline } from "./sim.js";
 import { autopilot } from "./bot.js";
 import { createView } from "./render.js";
@@ -100,19 +108,37 @@ function screen(next, html = "", actions = []) {
   $("#hint p").textContent = g.spec.hint;
 }
 
+const hat = (id) => hats.find((h) => h.id === id);
+
 function title() {
   setup();
   const closet = hats
     .map((h) => {
       const owned = save.hats.filter((id) => id === h.id).length;
-      return owned ? h.icon + (owned > 1 ? "×" + owned : "") : "";
+      return owned
+        ? `<span title="${h.perk}">${h.icon}${owned > 1 ? `<sub>×${owned}</sub>` : ""}</span>`
+        : `<span class="missing" title="Not found yet">${h.icon}</span>`;
     })
-    .filter(Boolean)
-    .join(" ");
+    .join("");
+  const found = paired(save.hats);
+  // Hats you own show up in their pair as a clue; the rest stay dark.
+  const secrets = pairs
+    .map((p) => {
+      const icons = p.hats
+        .map(
+          (id) =>
+            `<i${save.hats.includes(id) ? "" : ' class="missing"'}>${hat(id).icon}</i>`,
+        )
+        .join("+");
+      return `<li>${icons}<small>${found.includes(p) ? p.name : "???"}</small></li>`;
+    })
+    .join("");
+  const owned = new Set(save.hats).size;
   screen(
     "title",
     `<h1 class="logo">DUCKNAMI<small>SQUEAK. MULTIPLY. BONK.</small></h1>
-     ${closet ? `<div class="closet" aria-label="Your hats">${closet}</div>` : ""}
+     <div class="closet" role="img" aria-label="${owned} of ${hats.length} hats found">${closet}</div>
+     <ul class="secrets" aria-label="${found.length} of ${pairs.length} secret pairs found">${secrets}</ul>
      <button class="primary">▶ PLAY LEVEL ${current}</button>
      ${save.level > 1 ? '<button class="quiet">Start over</button>' : ""}`,
     [
@@ -195,13 +221,28 @@ function victory() {
       [
         ".hats button",
         (i) => {
+          const before = paired(save.hats);
           save.hats.push(choices[i].id);
           store();
           current = next;
-          ready();
+          const fresh = paired(save.hats).find((p) => !before.includes(p));
+          fresh ? reveal(fresh) : ready();
         },
       ],
     ],
+  );
+}
+
+function reveal(pair) {
+  audio.play("gold");
+  view.burst(0, 3, -6, 220, 1.3);
+  screen(
+    "pair",
+    `<h2>Secret pair!</h2>
+     <div class="pair">${pair.hats.map((id) => hat(id).icon).join("+")}</div>
+     <p><b>${pair.name}</b><br>${pair.text}</p>
+     <button class="primary">Quack on!</button>`,
+    [[".primary", ready]],
   );
 }
 
@@ -275,7 +316,7 @@ function handle(e) {
     toast("GOLDEN EGGS!");
   } else if (e.type === "honk") {
     audio.play("honk");
-    toast("MEGA DUCK!");
+    toast(g.rush > 0 ? "QUACK ATTACK!" : "MEGA DUCK!");
   } else if (e.type === "lob") {
     audio.play("lob");
     if (!seen.lob) toast("DODGE!");
@@ -298,7 +339,7 @@ function handle(e) {
 }
 
 function update(dt) {
-  if (mode === "paused" || mode === "won" || mode === "lost") return;
+  if (["paused", "won", "lost", "pair"].includes(mode)) return;
   if (mode === "ready") return;
   if (mode === "title") autopilot(g);
   else if (auto) autopilot(g);
@@ -367,6 +408,11 @@ function hud() {
     squad.querySelector("b").textContent = g.squad;
   }
   const button = $("#honk");
+  const rush = g.rush > 0 && g.status === "playing";
+  button.querySelector("b").textContent = rush
+    ? "×2  " + Math.ceil(g.rush)
+    : "HONK!";
+  button.classList.toggle("rush", rush);
   button.disabled = g.charge < 1;
   button.classList.toggle("ready", g.charge >= 1);
   button.style.setProperty("--charge", g.charge * 100 + "%");

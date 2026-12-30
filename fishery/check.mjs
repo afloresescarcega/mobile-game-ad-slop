@@ -78,6 +78,9 @@ try {
   await move("", 300);
   await expectText("Wider wheel!");
   await expectText("$15");
+  await expectText("★ Golden fish within 5 catches");
+  // One catch short of the promise, so the next has to be golden.
+  await page.evaluate(() => (localStorage.fisheryDry = 5));
   await page.selectOption("#mode", "combined");
   await page.waitForURL("**/?mode=combined");
   await page.waitForLoadState();
@@ -95,11 +98,14 @@ try {
     if (y === 390) await move("", 20);
   }
   await expectText("Preparing fish…");
+  await expectText("★ Next catch is golden!");
   await move("", 250);
+  await expectText("★ Golden fish! +$10 a slice");
   await move("a", 31);
   await move("w", 45);
   await move("d", 155);
   await expectText("Raw 3");
+  await expectText("$30");
   if (errors.length) throw errors[0];
 } finally {
   await browser.close();

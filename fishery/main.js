@@ -2,11 +2,18 @@ import "@fontsource/lilita-one";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Game, points, prices } from "./game.js";
-import { radius } from "./fish.js";
+import { radius, goldenTip, goldenWithin } from "./fish.js";
 const mode = new URLSearchParams(location.search).get("mode");
+// The golden fish promise outlives a reload, even though the run does not.
+let dry = 0;
+try {
+  dry = Number(localStorage.fisheryDry);
+} catch {}
+if (!Number.isInteger(dry) || dry < 0 || dry >= goldenWithin) dry = 0;
 const game = new Game(
     true,
     ["direct", "combined"].includes(mode) ? mode : "kitchen",
+    dry,
   ),
   p = game.p;
 const $ = (id) => document.getElementById(id);
@@ -459,7 +466,7 @@ function fishingDock() {
   const tether = box(scene, snow, 0, 0.68, 18, 0.05, 0.05, 1);
   const body = group(scene),
     head = group(scene);
-  ball(head, 0x2280aa, 0, 0, 0, 1.9, 1.6, 1.94);
+  const face = ball(head, 0x2280aa, 0, 0, 0, 1.9, 1.6, 1.94);
   ball(head, snow, 0, 0.7, 0.32, 0.54);
   ball(head, navy, 0, 0.89, 0.39, 0.3);
   const rings = Array.from({ length: 36 }, (_, i) => {
@@ -538,7 +545,9 @@ function fishingDock() {
     });
   }
   return () => {
-    const { phase, elapsed: t, progress, back, stalled, full } = fish;
+    const { phase, elapsed: t, progress, back, stalled, full, shown } = fish;
+    const skin = shown ? gold : 0x2183b3;
+    face.material = materials.get(shown ? gold : 0x2280aa);
     const reel = phase === "reel",
       cut = phase === "cut",
       arc = phase === "arc",
@@ -569,11 +578,12 @@ function fishingDock() {
     rings.forEach((r, i) => {
       r.visible = !feed || r.position.x + back <= 2;
       r.material = materials.get(
-        feed || (peel && i < 36 * t) ? flesh : 0x2183b3,
+        feed || (peel && i < 36 * t) ? (shown ? 0xffdf75 : flesh) : skin,
       );
     });
     strips.forEach((m, i) => {
       m.visible = peel;
+      m.material = materials.get(skin);
       m.position.set(
         -2.5 + 4.5 * t - i * 0.22,
         2 + Math.sin(t * 3 + i),
@@ -657,6 +667,13 @@ function event([type, id, n]) {
         i * 0.063,
       );
   }
+  if (type === "cut") {
+    try {
+      localStorage.fisheryDry = game.fish.dry;
+    } catch {}
+  }
+  if (type === "golden")
+    for (let i = 0; i < 6; i++) tone([660, 880, 1100][i % 3] * 1.1, i * 0.09);
   const [x, z] = points[game.direct && id === "a" ? "dockCash" : id];
   if (type === "slice") {
     const m = food(scene, true);
@@ -681,6 +698,7 @@ function event([type, id, n]) {
       drop: 235,
       ready: 320,
       cash: 860,
+      golden: 1320,
       sale: 620,
     }[type],
   );
@@ -823,6 +841,16 @@ function frame(now) {
   $("stock").textContent = p.load.count
     ? p.load.count + (p.load.type === "raw" ? " raw" : " meals")
     : "Empty hands";
+  $("golden").hidden = !game.fish;
+  if (game.fish) {
+    const { shown, goldenIn } = game.fish;
+    $("golden").classList.toggle("on", shown || goldenIn === 1);
+    $("golden").textContent = shown
+      ? "★ Golden fish! +$" + goldenTip + " a slice"
+      : goldenIn === 1
+        ? "★ Next catch is golden!"
+        : "★ Golden fish within " + goldenIn + " catches";
+  }
   $("hint").textContent = !moved
     ? "Drag to move  •  WASD"
     : game.built("output")

@@ -469,8 +469,50 @@ h2 {
   color: #7b45e6;
 }
 .closet {
-  font-size: 22px;
-  letter-spacing: 3px;
+  font-size: 26px;
+  display: flex;
+  gap: 8px;
+}
+.closet sub {
+  font-size: 13px;
+}
+.missing {
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+.secrets {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.secrets li {
+  background: #2c1a6bd9;
+  border: 2px solid #ffffff80;
+  border-radius: 12px;
+  padding: 4px 8px;
+  min-width: 92px;
+}
+.secrets i {
+  font-style: normal;
+  display: inline-block;
+}
+.secrets small {
+  display: block;
+  font-size: 12px;
+}
+.pair {
+  font-size: 54px;
+}
+#panel p b {
+  font-weight: 400;
+  font-size: 24px;
+  color: #ffe14a;
+}
+#honk.rush {
+  opacity: 1;
+  background: #e8359a;
 }
 @media (max-height: 640px) {
   .logo {

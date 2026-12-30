@@ -7,6 +7,7 @@ import {
   colors,
   createSand,
   colorOf,
+  chainPoints,
   step,
 } from "./sand.js";
 const $ = (s) => document.querySelector(s);
@@ -56,9 +57,14 @@ let level = 1,
   cups,
   done,
   drag,
-  active;
+  active,
+  chain,
+  score,
+  levelChain,
+  bestChain = 0;
 try {
   level = Number(localStorage.duneLevel) || 1;
+  bestChain = Number(localStorage.duneChain) || 0;
   muted = localStorage.duneMute === "true";
 } catch {}
 function soundLabel() {
@@ -111,6 +117,8 @@ function update(cup) {
 function start() {
   done = 0;
   active = false;
+  chain = score = levelChain = 0;
+  $("#chain").className = "";
   field = createSand(level);
   cups = slots.map((slot, i) => {
     slot.replaceChildren();
@@ -134,6 +142,33 @@ function start() {
   $("#level").textContent = "Level " + level;
   render();
 }
+// Buckets filled while the sand is still moving belong to one chain.
+function link() {
+  chain++;
+  const points = chainPoints(chain);
+  score += points;
+  levelChain = Math.max(levelChain, chain);
+  // Climb a scale so a growing chain can be heard as well as seen.
+  tone(523 * 2 ** (Math.min(chain - 1, 12) / 6));
+  const el = $("#chain");
+  if (chain > 1) {
+    el.textContent = "Chain ×" + chain + "  +" + points;
+    el.className = "";
+    void el.offsetWidth;
+    el.className = chain > 2 ? "show big" : "show";
+  } else if (bestChain < 2) {
+    el.textContent = "Fill another before the sand settles!";
+    el.className = "";
+    void el.offsetWidth;
+    el.className = "show tip";
+  }
+  if (chain > bestChain) {
+    bestChain = chain;
+    try {
+      localStorage.duneChain = bestChain;
+    } catch {}
+  }
+}
 function render() {
   draw();
   let collected = done * capacity;
@@ -145,7 +180,7 @@ function render() {
       return;
     }
     done++;
-    tone(760 + cup.color * 70);
+    link();
     cups[i] = null;
     const el = cup.el;
     el.style.pointerEvents = "none";
@@ -154,6 +189,7 @@ function render() {
       { duration: 220 },
     ).finished.then(() => el.remove());
   });
+  $("#score").textContent = score + " pts";
   $(".wall").textContent = done + " / 24 FILLED";
   $("#meter div").style.width = (100 * collected) / area + "%";
   if (done === 24) {
@@ -166,6 +202,9 @@ function promptLevel(win) {
   $("h2").textContent = win
     ? "Level " + level + " cleared!"
     : "Restart this level?";
+  $("#result").hidden = !win;
+  $("#result").textContent =
+    score + " points • Chain ×" + levelChain + " • Best ×" + bestChain;
   $("#cancel").hidden = win;
   $("#go").textContent = win ? "Next level" : "Restart";
   $("#go").onclick = () => {
@@ -321,6 +360,7 @@ function frame(now) {
       last = now - ((now - last) % 8);
       while (count-- && active) active = step(field, cups);
       render();
+      if (!active) chain = 0;
     }
   } else last = now;
   requestAnimationFrame(frame);

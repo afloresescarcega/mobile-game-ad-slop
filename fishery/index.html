@@ -77,6 +77,23 @@
       #stock {
         margin-right: auto;
       }
+      #golden {
+        position: absolute;
+        left: 4%;
+        top: calc(max(2.8%, env(safe-area-inset-top)) + 3em);
+        background: #183955;
+        border: 2px solid #ffdc4b;
+        border-radius: 1em;
+        padding: 0.3em 0.72em;
+        color: #ffdc4b;
+      }
+      #golden[hidden] {
+        display: none;
+      }
+      #golden.on {
+        background: #ffdc4b;
+        color: #422812;
+      }
       #hint {
         background: #123353e6;
         white-space: nowrap;
@@ -141,6 +158,7 @@
         <div id="stock"></div>
         <button id="sound">Sound on</button>
       </header>
+      <div id="golden" hidden></div>
       <footer>
         <select id="mode" aria-label="Scene">
           <option value="kitchen">Kitchen</option>

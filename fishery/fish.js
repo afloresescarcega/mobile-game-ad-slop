@@ -1,7 +1,10 @@
 export const wheelX = 2,
   lane = 13.5,
   slices = 12,
-  interval = 0.375;
+  interval = 0.375,
+  goldenWithin = 6,
+  goldenTip = 10;
+const goldenChance = 0.15;
 export function radius(progress) {
   return 0.32 + 0.65 * Math.sqrt(progress / slices);
 }
@@ -10,6 +13,19 @@ export class Fish {
   progress = 0;
   elapsed = 0;
   stalled = false;
+  golden = false; // decided at the harpoon, shown once it surfaces
+  tips = 0;
+  // `dry` counts plain fish since the last golden one.
+  constructor(dry = 0, random = Math.random) {
+    this.dry = dry;
+    this.random = random;
+  }
+  get goldenIn() {
+    return goldenWithin - this.dry;
+  }
+  get shown() {
+    return this.golden && this.phase !== "reel";
+  }
   get back() {
     return wheelX - (slices - this.progress) * interval;
   }
@@ -19,6 +35,9 @@ export class Fish {
       if (near(0, 18)) {
         this.phase = "reel";
         this.elapsed = 0;
+        // Never two in a row, and never later than the promised catch.
+        this.golden =
+          this.goldenIn <= 1 || (this.dry > 0 && this.random() < goldenChance);
         events.push(["launch", "launch"]);
       }
       return;
@@ -31,6 +50,10 @@ export class Fish {
           this.phase
         ];
         events.push([this.phase, "launch"]);
+        if (this.phase === "cut") {
+          this.dry = this.golden ? 0 : this.dry + 1;
+          if (this.golden) events.push(["golden", "launch"]);
+        }
       }
       return;
     }
@@ -42,9 +65,11 @@ export class Fish {
     this.progress += dt * (auto ? 2 : 1.6);
     if (Math.floor(this.progress) > before) {
       dest.add(1);
+      if (this.golden) this.tips += goldenTip;
       events.push(["slice", "wheel"]);
       if (this.progress >= slices) {
         this.phase = "idle";
+        this.golden = false;
         this.progress = 0;
         this.pushing = false;
       }

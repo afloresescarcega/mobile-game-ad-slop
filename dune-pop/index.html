@@ -14,12 +14,14 @@
     <main>
       <header>
         <h1>Dune <span>Pop</span></h1>
-        <b id="level"></b><button id="sound" aria-label="Toggle sound">♪</button
+        <b><span id="level"></span><span id="score"></span></b
+        ><button id="sound" aria-label="Toggle sound">♪</button
         ><button id="reset" aria-label="Restart level">↻</button>
       </header>
       <div id="meter"><div></div></div>
       <section>
         <canvas width="168" height="156" aria-label="Falling sand"></canvas>
+        <div id="chain" role="status"></div>
         <div id="slots"></div>
       </section>
       <footer>
@@ -31,6 +33,7 @@
       </footer>
       <dialog>
         <h2></h2>
+        <p id="result"></p>
         <button id="go"></button><button id="cancel">Keep playing</button>
       </dialog>
     </main>

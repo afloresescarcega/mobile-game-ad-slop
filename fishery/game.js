@@ -79,10 +79,10 @@ export const prices = {
   feeder: 20,
 };
 export class Game {
-  constructor(refill = true, mode = "kitchen") {
+  constructor(refill = true, mode = "kitchen", dry = 0, random = Math.random) {
     this.direct = mode === "direct";
     if (mode !== "kitchen") {
-      this.fish = new Fish();
+      this.fish = new Fish(dry, random);
       refill = false;
     }
     this.refill = refill;
@@ -230,6 +230,9 @@ export class Game {
         this.direct ? this.counters[0].stock : this.raw,
         this.events,
       );
+      // Golden slices pay on the spot, on top of the usual sale.
+      this.counters[0].pending += f.tips;
+      f.tips = 0;
     }
     this.interact(dt);
     if (this.refill) this.raw.add(10);
