@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Game, points, prices, Inventory } from "./game.js";
+import { goldenWithin } from "./fish.js";
 function visit(g, id, seconds = 0.1) {
   [g.p.x, g.p.z] = points[id] || [3, 4];
   g.step(seconds);
@@ -170,4 +171,36 @@ test("full store pauses feed, freeing space resumes it", () => {
   g.step(3);
   assert.equal(g.fish.phase, "idle");
   audit(g, 12, 35);
+});
+// Land fish hands-free and report which catches were golden.
+function catches(n, random) {
+  const g = new Game(false, "direct", 0, random);
+  g.paid = { wide: 15, feeder: 20 };
+  const golden = [];
+  while (golden.length < n) {
+    [g.p.x, g.p.z] = points.launch;
+    g.step(0.1);
+    assert.equal(g.fish.shown, false, "no spoiler while reeling");
+    [g.p.x, g.p.z] = [4.5, 16];
+    g.step(1.1);
+    golden.push(g.fish.shown);
+    for (let i = 0; g.fish.phase !== "idle" && i < 60; i++) g.step(1);
+  }
+  return { g, golden };
+}
+test("a golden fish always arrives within the promised catches", () => {
+  const { golden } = catches(12, () => 0.99);
+  assert.deepEqual(
+    golden,
+    golden.map((_, i) => i % goldenWithin === goldenWithin - 1),
+  );
+});
+test("luck can bring one early, but never first or twice running", () => {
+  assert.deepEqual(catches(4, () => 0).golden, [false, true, false, true]);
+});
+test("a golden fish pays a tip per slice on top of its sales", () => {
+  const { g } = catches(2, () => 0);
+  g.step(30);
+  assert.equal(g.counters[0].served, 24);
+  assert.equal(g.cash, 24 * 5 + 12 * 10);
 });

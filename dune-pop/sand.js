@@ -10,6 +10,10 @@ export const colors = [
   "#ff7417",
   "#fb43ae",
 ];
+// Points for the nth bucket filled before the sand settles. Three is the prize.
+export function chainPoints(n) {
+  return [0, 10, 20, 60][n] ?? 100;
+}
 export function createSand(level) {
   const field = new Uint8Array(area);
   const order = [];

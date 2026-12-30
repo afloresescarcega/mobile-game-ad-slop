@@ -2,7 +2,7 @@ import '@fontsource/luckiest-guy/latin-400.css'
 import '@fontsource/lilita-one/latin-400.css'
 import './style.css'
 import { draw, gate, unit, project, particle, roller } from './world.js'
-import { waveCount, course, applyGate } from './game.js'
+import { waveCount, course, applyGate, streakBonus } from './game.js'
 
 const $ = (id) => document.getElementById(id)
 const game = $('game')
@@ -10,10 +10,15 @@ const skull =
   '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 16C-2 5 7 1 12 1s14 4 8 15l-3 1v5H7v-5zm1-5a3 3 0 1 0 6 0 3 3 0 1 0-6 0m8 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>'
 const people =
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><circle cx="4" cy="10" r="3"/><circle cx="20" cy="10" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M0 20v-3q0-4 6-3l-1 6m14 0-1-6q6-1 6 3v3"/></svg>'
-const save = JSON.parse(
-  localStorage.getItem('mobRush1') ||
-    '{"level":1,"coins":0,"boost":0,"mute":false}',
-)
+const save = {
+  level: 1,
+  coins: 0,
+  boost: 0,
+  mute: false,
+  streak: 0,
+  bestWave: 0,
+  ...JSON.parse(localStorage.getItem('mobRush1') || '{}'),
+}
 let audio,
   mode,
   previous,
@@ -64,6 +69,7 @@ $('sound').onclick = () => {
   store()
   beep(640)
 }
+const wins = (n) => n + (n === 1 ? ' win' : ' wins in a row')
 function hud() {
   $('level').textContent = 'LEVEL ' + save.level
   $('progress').innerHTML = Array.from(
@@ -74,6 +80,9 @@ function hud() {
       '"></i>',
   ).join('')
   $('hint').hidden = mode !== 'ready'
+  $('streak').hidden = mode !== 'ready' || !save.streak
+  $('streak').textContent =
+    '🔥 ' + wins(save.streak) + ' • next win +' + streakBonus(save.streak + 1)
   document.querySelector('h1').hidden = mode !== 'ready'
 }
 function setup(first) {
@@ -119,10 +128,28 @@ function pause(shop = false) {
   previous = mode
   mode = 'pause'
   if (shop) return upgrades()
-  panel('Paused', 'Level ' + save.level + ' • Wave ' + (index + 1), [
-    ['Resume', resume],
-    ['Restart level', reset],
-  ])
+  const risk = previous === 'run' && save.streak > 0
+  panel(
+    'Paused',
+    'Level ' +
+      save.level +
+      ' • Wave ' +
+      (index + 1) +
+      (risk ? '<small>Restarting ends your win streak.</small>' : ''),
+    [
+      ['Resume', resume],
+      [
+        'Restart level',
+        () => {
+          if (risk) {
+            save.streak = 0
+            store()
+          }
+          reset()
+        },
+      ],
+    ],
+  )
 }
 function upgrades() {
   const cost = (save.boost + 1) * 25
@@ -217,13 +244,41 @@ function finish(won) {
   mode = 'end'
   if (!won) {
     beep(240, 0.55, 54)
+    const wave = index + 1,
+      record = wave > save.bestWave,
+      lostStreak = save.streak
+    // The clash has already cancelled runners one for one, so what is left of
+    // the red crowd, plus one survivor, is exactly the shortfall.
+    const missing = round.enemy + 1
+    save.bestWave = Math.max(wave, save.bestWave)
+    save.streak = 0
+    store()
     panel(
       'Overrun!',
-      'Level ' +
+      '<strong>' +
+        (round.loss
+          ? missing +
+            ' more runner' +
+            (missing === 1 ? '' : 's') +
+            ' would have ' +
+            (round.last ? 'won the level!' : 'cleared wave ' + wave + '!')
+          : 'The roller got your last runner!') +
+        '</strong><small>Level ' +
         save.level +
         ' • Wave ' +
-        (index + 1) +
-        '<small>Grow a bigger crowd to survive.</small>',
+        wave +
+        ' of ' +
+        waveCount(save.level) +
+        ' • ' +
+        (record ? 'New best!' : 'Best: wave ' + save.bestWave) +
+        (lostStreak
+          ? '<br>Streak lost: ' +
+            wins(lostStreak) +
+            ' (next was +' +
+            streakBonus(lostStreak + 1) +
+            ')'
+          : '') +
+        '</small>',
       [
         ['Try again', reset],
         [
@@ -237,7 +292,10 @@ function finish(won) {
     )
     return
   }
-  const reward = 20 + 5 * save.level + Math.min(n, 25)
+  save.streak++
+  save.bestWave = 0
+  const bonus = streakBonus(save.streak)
+  const reward = 20 + 5 * save.level + Math.min(n, 25) + bonus
   save.coins += reward
   save.level++
   store()
@@ -245,7 +303,15 @@ function finish(won) {
   beep(550, 0.45, 1450)
   panel(
     'Victory!',
-    '+' + reward + ' coins<small>' + n + ' runners made it through</small>',
+    '+' +
+      reward +
+      ' coins<small>' +
+      n +
+      ' runners made it through' +
+      (bonus
+        ? '<br>🔥 ' + wins(save.streak) + ': +' + bonus + ' included'
+        : '') +
+      '</small>',
     [
       ['Play level ' + save.level, reset],
       [

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { course, applyGate, waveCount } from './game.js'
+import { course, applyGate, waveCount, streakBonus } from './game.js'
 
 test('all levels have a winning route without upgrades', () => {
   for (let level = 1; level <= 300; level++) {
@@ -33,4 +33,7 @@ test('later levels introduce hazards and longer courses', () => {
     false,
   )
   assert.ok(course(3)[0].hazard)
+})
+test('a win streak pays from the second win and levels off', () => {
+  assert.deepEqual([0, 1, 2, 3, 6, 60].map(streakBonus), [0, 0, 10, 20, 50, 50])
 })

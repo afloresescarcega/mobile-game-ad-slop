@@ -208,6 +208,30 @@ export const hats = [
   },
 ];
 
+// Secret pairs: owning both hats unlocks something neither does alone.
+export const pairs = [
+  {
+    id: "rush",
+    hats: ["propeller", "party"],
+    name: "Quack Attack",
+    text: "Every honk doubles your fire rate for 4 seconds",
+  },
+  {
+    id: "omelette",
+    hats: ["chef", "top"],
+    name: "Golden Omelette",
+    text: "Every 5th egg hatches like a golden one",
+  },
+  {
+    id: "royal",
+    hats: ["viking", "crown"],
+    name: "Royal Bonk",
+    text: "Ducks that pass a gate hit bosses twice as hard",
+  },
+];
+export const paired = (owned) =>
+  pairs.filter((p) => p.hats.every((id) => owned.includes(id)));
+
 export function perks(owned) {
   const count = (id) => owned.filter((h) => h === id).length;
   return {
@@ -217,6 +241,7 @@ export function perks(owned) {
     gold: 3 * count("top"),
     charge: 1 + 0.25 * count("party"),
     gate: count("crown"),
+    pairs: new Set(paired(owned).map((p) => p.id)),
   };
 }
 

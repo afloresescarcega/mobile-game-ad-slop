@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSand, area, capacity, step, colorOf, width } from "./sand.js";
+import {
+  createSand,
+  area,
+  capacity,
+  step,
+  colorOf,
+  width,
+  chainPoints,
+} from "./sand.js";
 
 for (let level = 1; level <= 4; level++) {
   test("Level " + level + " clears with exactly four buckets per color", () => {
@@ -31,3 +39,8 @@ for (let level = 1; level <= 4; level++) {
     assert.ok(!field.some(Boolean));
   });
 }
+
+test("the third bucket in a chain pays far more than the first two", () => {
+  assert.ok(chainPoints(3) >= chainPoints(1) + chainPoints(2) + 30);
+  assert.equal(chainPoints(4), chainPoints(24));
+});

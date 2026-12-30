@@ -11,6 +11,11 @@ export function applyGate(choice, n) {
   )
 }
 
+// Coins added to a win. The second win in a row is the first that pays.
+export function streakBonus(streak) {
+  return 10 * Math.min(5, Math.max(0, streak - 1))
+}
+
 // Plan from a perfect unupgraded run. Extra survivors and upgrades are the player's margin for mistakes.
 export function course(level) {
   const difficulty = 1 - Math.exp(-(level - 1) / 10)

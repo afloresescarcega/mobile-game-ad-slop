@@ -46,6 +46,55 @@ span {
 b {
   font-size: 4.3cqw;
   font-weight: 400;
+  text-align: right;
+}
+b span {
+  display: block;
+}
+#level {
+  color: inherit;
+}
+#chain {
+  position: absolute;
+  z-index: 4;
+  top: 18cqw;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9cqw;
+  color: #fff;
+  -webkit-text-stroke: 1.8cqw #201638;
+  paint-order: stroke fill;
+  pointer-events: none;
+  opacity: 0;
+}
+#chain.big {
+  font-size: 13cqw;
+  color: #ffdc52;
+}
+#chain.tip {
+  font-size: 5.2cqw;
+}
+#chain.show {
+  animation: chain 1.3s both;
+}
+#chain.tip {
+  animation-duration: 2.8s;
+}
+@keyframes chain {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  12%,
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -5cqw;
+  }
 }
 button {
   font: inherit;
@@ -77,6 +126,7 @@ header button {
   transition: width 0.2s;
 }
 section {
+  position: relative;
   padding: 1.6cqw;
   background: linear-gradient(#524d6d, #27253e);
   border-radius: 4cqw;
